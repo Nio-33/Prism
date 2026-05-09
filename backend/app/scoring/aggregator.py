@@ -2,11 +2,18 @@
 
 Rules:
   - Within a category, scores are weighted by each check's `weight`.
-  - A critical-severity FAIL or ERROR caps the category at 70. This is in the
-    PRD: "a missing TLS cert cannot be averaged away by perfect headers."
+  - A critical-severity FAIL caps the category at 70. (PRD: "a missing TLS cert
+    cannot be averaged away by perfect headers.")
+  - A check in `error` status is **excluded** from the category — error means
+    "we couldn't determine," not "this failed." Otherwise a single broken
+    probe (Lighthouse subprocess crash, DNS timeout) would tank the score
+    misleadingly. The dashboard surfaces errored checks separately so they
+    aren't silently hidden.
   - The overall is the weighted sum across categories that actually ran at
-    least one check. Categories with zero checks are excluded so a v1 scan
-    with only security checks doesn't get an inflated overall.
+    least one non-error check. Categories with zero contributing checks are
+    excluded so a v1 scan with only security checks doesn't get an inflated
+    overall, and a scan whose only check in a category errored doesn't get
+    falsely tanked.
 """
 
 from app.checks.base import BaseCheck, Category, CheckResult, Severity, Status
@@ -14,7 +21,6 @@ from app.checks.registry import all_checks
 from app.scoring.weights import CATEGORY_WEIGHTS
 
 CRITICAL_FAIL_CAP = 70
-TERMINAL_FAILURE_STATUSES = {Status.FAIL, Status.ERROR}
 
 
 def aggregate_category(
@@ -22,11 +28,16 @@ def aggregate_category(
     results: list[CheckResult],
     checks_by_id: dict[str, BaseCheck],
 ) -> int | None:
-    """Returns the weighted category score, or None if no checks ran."""
-    relevant = [
+    """Returns the weighted category score, or None if no non-error checks ran."""
+    relevant_all = [
         r for r in results
         if r.check_id in checks_by_id and checks_by_id[r.check_id].category == category
     ]
+    if not relevant_all:
+        return None
+
+    # Errors are excluded from scoring — see module docstring.
+    relevant = [r for r in relevant_all if _status_of(r) is not Status.ERROR]
     if not relevant:
         return None
 
@@ -38,9 +49,7 @@ def aggregate_category(
         check = checks_by_id[r.check_id]
         total_weight += check.weight
         weighted_sum += check.weight * r.score
-
-        status = r.status if isinstance(r.status, Status) else Status(r.status)
-        if status in TERMINAL_FAILURE_STATUSES and check.severity_when_failed == Severity.CRITICAL:
+        if _status_of(r) is Status.FAIL and check.severity_when_failed == Severity.CRITICAL:
             has_critical_failure = True
 
     score = round(weighted_sum / total_weight) if total_weight else 100
@@ -59,7 +68,8 @@ def aggregate_overall(category_scores: dict[Category, int]) -> int:
 
 
 def compute_scores(results: list[CheckResult]) -> tuple[int, dict[str, int]]:
-    """Returns (overall_score, {category_name: score}). Excludes empty categories."""
+    """Returns (overall_score, {category_name: score}). Excludes empty categories
+    and categories whose only check errored."""
     checks_by_id = {c.id: c for c in all_checks()}
 
     category_scores: dict[Category, int] = {}
@@ -70,3 +80,7 @@ def compute_scores(results: list[CheckResult]) -> tuple[int, dict[str, int]]:
 
     overall = aggregate_overall(category_scores)
     return overall, {cat.value: score for cat, score in category_scores.items()}
+
+
+def _status_of(r: CheckResult) -> Status:
+    return r.status if isinstance(r.status, Status) else Status(r.status)

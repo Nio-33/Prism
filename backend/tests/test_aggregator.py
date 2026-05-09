@@ -33,7 +33,7 @@ def _result(check_id: str, score: int, status: Status = Status.PASS) -> CheckRes
 
 
 def test_aggregate_category_weighted_average() -> None:
-    checks = {
+    checks: dict[str, BaseCheck] = {
         "a": _FakeCheck("a", Category.SECURITY, weight=0.5),
         "b": _FakeCheck("b", Category.SECURITY, weight=0.5),
     }
@@ -42,7 +42,7 @@ def test_aggregate_category_weighted_average() -> None:
 
 
 def test_aggregate_category_unequal_weights() -> None:
-    checks = {
+    checks: dict[str, BaseCheck] = {
         "a": _FakeCheck("a", Category.SECURITY, weight=0.75),
         "b": _FakeCheck("b", Category.SECURITY, weight=0.25),
     }
@@ -51,12 +51,12 @@ def test_aggregate_category_unequal_weights() -> None:
 
 
 def test_aggregate_category_returns_none_when_empty() -> None:
-    checks = {"a": _FakeCheck("a", Category.SECURITY, weight=1.0)}
+    checks: dict[str, BaseCheck] = {"a": _FakeCheck("a", Category.SECURITY, weight=1.0)}
     assert aggregate_category(Category.PERFORMANCE, [_result("a", 100)], checks) is None
 
 
 def test_critical_failure_caps_category_at_70() -> None:
-    checks = {
+    checks: dict[str, BaseCheck] = {
         "cert": _FakeCheck(
             "cert", Category.SECURITY, weight=0.1, severity_when_failed=Severity.CRITICAL
         ),
@@ -92,3 +92,39 @@ def test_compute_scores_skips_categories_with_no_checks() -> None:
     assert overall == 90
     assert by_cat == {"security": 90}
     assert "performance" not in by_cat
+
+
+def test_errored_check_is_excluded_from_scoring() -> None:
+    """A check in ERROR status means 'we couldn't determine' — must not be
+    counted as 0 (which would tank the category). It's excluded entirely."""
+    checks: dict[str, BaseCheck] = {
+        "a": _FakeCheck("a", Category.SECURITY, weight=0.5),
+        "b": _FakeCheck("b", Category.SECURITY, weight=0.5),
+    }
+    results = [_result("a", 100), _result("b", 0, status=Status.ERROR)]
+    # Without the exclusion: weighted = 0.5*100 + 0.5*0 = 50 (wrongly tanks).
+    # With the exclusion: only `a` counts → 100.
+    assert aggregate_category(Category.SECURITY, results, checks) == 100
+
+
+def test_category_with_only_errored_check_returns_none() -> None:
+    """If every check in a category errored, the category is excluded from
+    the overall — otherwise a single broken probe (Lighthouse subprocess
+    crash) silently grades the whole site as worse than it is."""
+    checks: dict[str, BaseCheck] = {
+        "lh": _FakeCheck("lh", Category.PERFORMANCE, weight=1.0)
+    }
+    results = [_result("lh", 0, status=Status.ERROR)]
+    assert aggregate_category(Category.PERFORMANCE, results, checks) is None
+
+
+def test_compute_scores_excludes_errored_only_categories_from_overall() -> None:
+    sec = _FakeCheck("sec", Category.SECURITY, weight=1.0)
+    lh = _FakeCheck("lh", Category.PERFORMANCE, weight=1.0)
+    with patch("app.scoring.aggregator.all_checks", return_value=[sec, lh]):
+        overall, by_cat = compute_scores(
+            [_result("sec", 90), _result("lh", 0, status=Status.ERROR)]
+        )
+    # Performance is excluded entirely → overall = security score.
+    assert overall == 90
+    assert by_cat == {"security": 90}

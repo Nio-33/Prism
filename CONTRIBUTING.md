@@ -35,6 +35,9 @@ docker compose -f ../infra/docker-compose.dev.yml up -d
 alembic upgrade head
 uvicorn app.main:app --reload
 
+# Worker (separate terminal — see the macOS note below)
+rq worker --url redis://localhost:6379/0 default lighthouse
+
 # Tests
 pytest
 
@@ -42,6 +45,20 @@ pytest
 cd ../frontend
 npm install
 npm run dev
+```
+
+### macOS dev gotcha
+
+If you run the RQ worker on macOS without Docker, you'll see the worker
+crash on the first job with `objc[…]: +[NSNumber initialize] may have been
+in progress in another thread when fork() was called. … Crashing instead.`
+
+This is the macOS Objective-C runtime not being fork-safe, and RQ uses
+`fork()` to spawn job processes. Linux (and the docker-compose stack) are
+unaffected. Workaround for local dev:
+
+```bash
+OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES rq worker --url redis://localhost:6379/0 default lighthouse
 ```
 
 ## What we won't merge

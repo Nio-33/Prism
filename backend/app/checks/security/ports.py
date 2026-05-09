@@ -51,6 +51,25 @@ class PortsCheck(BaseCheck):
                 observed_value="no hostname",
             )
 
+        # Pre-resolve once — without this, every port probe attempts its own
+        # DNS lookup. If the host doesn't resolve, every probe returns False
+        # and the check incorrectly reports "no risky ports open" (PASS) for
+        # what's really an unreachable host.
+        import socket as _socket
+        try:
+            await asyncio.get_event_loop().run_in_executor(
+                None, _socket.gethostbyname, host
+            )
+        except _socket.gaierror as e:
+            return CheckResult(
+                check_id=self.id,
+                status=Status.ERROR,
+                score=0,
+                severity=Severity.LOW,
+                observed_value=f"DNS resolution failed: {e}",
+                raw_data={"error": str(e)},
+            )
+
         ports = list(RISKY_PORTS.keys())
         results = await asyncio.gather(*(_probe(host, p) for p in ports))
 
