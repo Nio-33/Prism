@@ -1,0 +1,187 @@
+# Prism self-host stack.
+# Brings up Postgres, Redis, the API, the worker pools, and the scheduler.
+# The frontend (Next.js) runs as a separate service in the `web` block — comment
+# it out if you only want the API + workers.
+#
+# Quickstart:
+#   cp .env.example .env
+#   docker compose -f infra/docker-compose.yml up -d
+#   curl http://localhost:8000/health
+
+name: prism
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: prism
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prism}
+      POSTGRES_DB: prism
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - prism-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prism -d prism"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # AOF persistence so RQ jobs in flight survive restarts.
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - prism-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PRISM_ENV: ${PRISM_ENV:-production}
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      PRISM_FRONTEND_URL: ${PRISM_FRONTEND_URL:-http://localhost:3000}
+      PRISM_RATE_LIMIT_PER_HOUR: ${PRISM_RATE_LIMIT_PER_HOUR:-60}
+      PRISM_DOMAIN_RATE_LIMIT_SECONDS: ${PRISM_DOMAIN_RATE_LIMIT_SECONDS:-60}
+      PRISM_HISTORY_RETENTION_DAYS: ${PRISM_HISTORY_RETENTION_DAYS:-365}
+      PRISM_WEBHOOK_SECRET: ${PRISM_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    networks:
+      - prism-net
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+    command: ["rq", "worker", "--url", "redis://redis:6379/0", "default"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - prism-net
+
+  lighthouse:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.lighthouse
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      LIGHTHOUSE_WORKER_CONCURRENCY: ${LIGHTHOUSE_WORKER_CONCURRENCY:-2}
+    # Required for Chromium — without this it OOMs on memory-heavy pages.
+    shm_size: "2gb"
+    command: ["rq", "worker", "--url", "redis://redis:6379/0", "lighthouse"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - prism-net
+
+  scheduler:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      PRISM_CONFIG_PATH: /app/prism.config.yaml
+    command: ["python", "-m", "app.scheduling.scheduler"]
+    volumes:
+      - ../prism.config.yaml:/app/prism.config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - prism-net
+
+  retention:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      PRISM_HISTORY_RETENTION_DAYS: ${PRISM_HISTORY_RETENTION_DAYS:-365}
+    command: ["python", "-m", "app.workers.retention_worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - prism-net
+
+  cert_monitor:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prism:${POSTGRES_PASSWORD:-prism}@postgres:5432/prism
+      REDIS_URL: redis://redis:6379/0
+      PRISM_CONFIG_PATH: /app/prism.config.yaml
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    command: ["python", "-m", "app.workers.cert_expiry_monitor"]
+    volumes:
+      - ../prism.config.yaml:/app/prism.config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - prism-net
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - prism-net
+
+networks:
+  prism-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

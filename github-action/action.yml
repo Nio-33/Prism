@@ -1,0 +1,39 @@
+name: "Prism Scan"
+description: "Scan a domain with Prism and gate the workflow on a minimum letter grade."
+author: "Oriverse Systems"
+branding:
+  icon: "shield"
+  color: "yellow"
+
+inputs:
+  domain:
+    description: "Domain to scan (e.g. pathora.cc)."
+    required: true
+  min-grade:
+    description: "Minimum acceptable grade (A+, A, A-, B+, B, B-, C+, C, C-, D, F)."
+    required: false
+    default: "B"
+  endpoint:
+    description: "Prism API endpoint. Defaults to the canonical hosted instance."
+    required: false
+    default: "https://prism.oriverse.world"
+  secret:
+    description: "Optional shared secret for self-hosted Prism instances."
+    required: false
+    default: ""
+  timeout-seconds:
+    description: "Maximum seconds to wait for the scan to finish."
+    required: false
+    default: "180"
+
+outputs:
+  grade:
+    description: "The letter grade returned by Prism."
+  score:
+    description: "The overall numeric score (0-100)."
+  scan-url:
+    description: "Public URL of the scan result."
+
+runs:
+  using: "node20"
+  main: "dist/index.js"

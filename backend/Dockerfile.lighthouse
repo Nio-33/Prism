@@ -1,0 +1,32 @@
+# Lighthouse worker — runs headless Chromium for performance checks.
+# Built on the puppeteer base image so Chromium and its dependencies are pre-installed.
+# IMPORTANT: --shm-size=2gb must be set on the container in docker-compose / Coolify,
+# not here, or Chromium will OOM on memory-heavy pages.
+
+FROM ghcr.io/puppeteer/puppeteer:23.10.1
+
+USER root
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g lighthouse@12
+
+COPY requirements.txt .
+RUN python3 -m pip install --break-system-packages --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Run as the puppeteer user for sandbox compatibility.
+USER pptruser
+
+CMD ["rq", "worker", "--url", "${REDIS_URL}", "lighthouse"]

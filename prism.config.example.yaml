@@ -1,0 +1,26 @@
+# Prism self-host configuration
+# Copy to prism.config.yaml and edit. Reloaded on container restart.
+# Only needed for self-hosted instances that want scheduled scans and alerts.
+# The hosted instance at prism.oriverse.world is on-demand only.
+
+# Domains to monitor on a schedule
+monitored_domains:
+  - domain: example.com
+    schedule: "0 */6 * * *"      # cron expression, every 6 hours
+    alerts:
+      - type: slack
+        webhook_url_env: SLACK_WEBHOOK_URL
+        on: [score_drop, cert_expiry, grade_change]
+      - type: email
+        to: ops@example.com
+        on: [grade_drop]
+
+# Global alert defaults
+alerts:
+  cert_expiry_days: [30, 14, 7, 1]
+  score_drop_threshold: 5
+
+# Rate limit overrides (typical for self-host; 0 = unlimited)
+rate_limits:
+  per_ip_per_hour: 0
+  per_domain_seconds: 0
