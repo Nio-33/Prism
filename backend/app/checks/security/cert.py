@@ -99,13 +99,33 @@ class CertCheck(BaseCheck):
         )
 
 
+EKU_NAMES = {
+    "1.3.6.1.5.5.7.3.1": "TLS Web Server Authentication",
+    "1.3.6.1.5.5.7.3.2": "TLS Web Client Authentication",
+    "1.3.6.1.5.5.7.3.3": "Code Signing",
+    "1.3.6.1.5.5.7.3.4": "Email Protection",
+    "1.3.6.1.5.5.7.3.8": "Time Stamping",
+    "1.3.6.1.5.5.7.3.9": "OCSP Signing",
+}
+
+
 def _fetch_cert(host: str, port: int) -> dict[str, Any]:
-    """Synchronous TLS handshake + peer cert extraction. Returns JSON-safe dict."""
+    """Synchronous TLS handshake + peer cert extraction. Returns JSON-safe dict.
+
+    Pulls the cert in two forms:
+      - dict (`getpeercert()`) — for stdlib-friendly fields like notAfter
+      - DER bytes (`getpeercert(binary_form=True)`) — parsed via cryptography
+        for serial number, SHA-256 fingerprint, EKU, and signature algorithm.
+    """
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+
     ctx = ssl.create_default_context()
     try:
         with socket.create_connection((host, port), timeout=5) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ssock:
                 cert = ssock.getpeercert()
+                cert_der = ssock.getpeercert(binary_form=True)
     except ssl.SSLCertVerificationError as e:
         return {"error": f"certificate verification failed: {e.verify_message}"}
     except (OSError, ssl.SSLError) as e:
@@ -125,6 +145,38 @@ def _fetch_cert(host: str, port: int) -> dict[str, Any]:
     subject = {k: v for tup in cert.get("subject", []) for k, v in tup}
     issuer = {k: v for tup in cert.get("issuer", []) for k, v in tup}
 
+    # Cryptography-backed fields
+    serial = None
+    fingerprint = None
+    ekus: list[str] = []
+    sig_alg = None
+    if cert_der:
+        try:
+            x = x509.load_der_x509_certificate(cert_der)
+            # Serial as uppercase hex with colons every 2 chars (standard display)
+            serial_hex = format(x.serial_number, "x").upper().zfill(2)
+            if len(serial_hex) % 2:
+                serial_hex = "0" + serial_hex
+            serial = ":".join(
+                serial_hex[i : i + 2] for i in range(0, len(serial_hex), 2)
+            )
+            fp_hex = x.fingerprint(hashes.SHA256()).hex().upper()
+            fingerprint = ":".join(fp_hex[i : i + 2] for i in range(0, len(fp_hex), 2))
+            try:
+                eku_ext = x.extensions.get_extension_for_class(x509.ExtendedKeyUsage)
+                ekus = [
+                    EKU_NAMES.get(usage.dotted_string, usage.dotted_string)
+                    for usage in eku_ext.value
+                ]
+            except x509.ExtensionNotFound:
+                pass
+            try:
+                sig_alg = x.signature_hash_algorithm.name if x.signature_hash_algorithm else None
+            except Exception:
+                pass
+        except Exception:
+            pass
+
     return {
         "subject_cn": subject.get("commonName"),
         "issuer_cn": issuer.get("commonName"),
@@ -132,6 +184,10 @@ def _fetch_cert(host: str, port: int) -> dict[str, Any]:
         "not_before": not_before.isoformat(),
         "not_after": not_after.isoformat(),
         "san": san,
+        "serial": serial,
+        "fingerprint_sha256": fingerprint,
+        "extended_key_usage": ekus,
+        "signature_algorithm": sig_alg,
     }
 
 

@@ -7,6 +7,10 @@ interface CertData {
   not_before?: string;
   not_after?: string;
   san?: string[];
+  serial?: string | null;
+  fingerprint_sha256?: string | null;
+  extended_key_usage?: string[];
+  signature_algorithm?: string | null;
   error?: string;
 }
 
@@ -23,6 +27,7 @@ export function SSLCertCard({ data }: { data?: CertData | null }) {
   }
 
   const sanList = data.san ?? [];
+  const ekuList = data.extended_key_usage ?? [];
   return (
     <EvidenceCard title="SSL Certificate" category="security">
       <Field label="Subject" value={data.subject_cn ?? "—"} />
@@ -49,6 +54,16 @@ export function SSLCertCard({ data }: { data?: CertData | null }) {
             : `${sanList.slice(0, 3).join(", ")} +${sanList.length - 3}`
         }
       />
+      {data.signature_algorithm && (
+        <Field label="Sig alg" value={data.signature_algorithm} />
+      )}
+      {data.serial && <Field label="Serial" value={truncate(data.serial, 32)} />}
+      {data.fingerprint_sha256 && (
+        <Field label="SHA-256" value={truncate(data.fingerprint_sha256, 32)} />
+      )}
+      {ekuList.length > 0 && (
+        <Field label="EKU" value={ekuList.join(", ")} mono={false} />
+      )}
     </EvidenceCard>
   );
 }
@@ -63,4 +78,9 @@ function formatDate(iso: string): string {
   } catch {
     return iso;
   }
+}
+
+function truncate(s: string, max: number): string {
+  if (s.length <= max) return s;
+  return s.slice(0, max - 1) + "…";
 }
