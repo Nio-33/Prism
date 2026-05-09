@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { CodeBlock } from "./CodeBlock";
 import { getRemediation, type RemediationCard } from "@/lib/api";
 
 interface Props {
@@ -91,7 +92,15 @@ export function RemediationViewer({ checkId, initialStack = "generic" }: Props) 
         <StackPicker value={stack} onChange={setStack} />
       </div>
       <div className="markdown-body text-sm text-white/80 leading-relaxed">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            // Wrap every <pre> block (the markdown code-fence output) with
+            // our CodeBlock component, which adds a copy-to-clipboard button.
+            // Inline `<code>` is left alone — it's just for short tokens.
+            pre: (props) => <CodeBlock {...props} />,
+          }}
+        >
           {card.body_markdown}
         </ReactMarkdown>
       </div>

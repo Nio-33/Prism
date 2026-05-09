@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { RemediationViewer } from "./RemediationViewer";
 import type { CheckEvent, Status } from "@/lib/types";
 
@@ -18,22 +18,39 @@ const STATUS_BG: Record<Status, string> = {
   error: "bg-white/10 text-white/40",
 };
 
+/**
+ * Controlled component — expansion state lives in the parent CheckList so it
+ * can enforce accordion behavior (only one card open at a time). The parent
+ * passes `expanded` + `onToggle`; we don't keep our own state.
+ */
 export function CheckCard({
   check,
   techStack,
+  expanded,
+  onToggle,
 }: {
   check: CheckEvent;
   techStack?: string;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const expandable =
     check.status === "fail" || check.status === "warn" || check.status === "error";
 
+  // When a card becomes expanded, nudge it into view if it's off-screen.
+  // `block: 'nearest'` only scrolls if needed — no jumps if already visible.
+  useEffect(() => {
+    if (expanded && ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [expanded]);
+
   return (
-    <div className="border-b border-white/5 last:border-b-0">
+    <div ref={ref} className="border-b border-white/5 last:border-b-0">
       <button
         type="button"
-        onClick={() => expandable && setExpanded((v) => !v)}
+        onClick={() => expandable && onToggle()}
         disabled={!expandable}
         aria-expanded={expanded}
         className={`w-full py-3 flex items-center justify-between gap-4 text-left ${

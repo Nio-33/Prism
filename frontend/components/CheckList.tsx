@@ -1,5 +1,8 @@
-import type { CheckEvent, Severity } from "@/lib/types";
+"use client";
+
+import { useState } from "react";
 import { CheckCard } from "./CheckCard";
+import type { CheckEvent, Severity } from "@/lib/types";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   critical: 0,
@@ -20,6 +23,11 @@ function sortChecks(a: CheckEvent, b: CheckEvent) {
   return a.check_id.localeCompare(b.check_id);
 }
 
+/**
+ * Owns the accordion expansion state — only one CheckCard can be expanded
+ * at a time. Clicking the open one closes it; clicking another swaps which
+ * one is open.
+ */
 export function CheckList({
   checks,
   techStack,
@@ -27,6 +35,8 @@ export function CheckList({
   checks: CheckEvent[];
   techStack?: string;
 }) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
   if (checks.length === 0) {
     return (
       <div className="text-center text-white/30 py-12">Waiting for results…</div>
@@ -38,7 +48,15 @@ export function CheckList({
   return (
     <div>
       {sorted.map((c) => (
-        <CheckCard key={c.check_id} check={c} techStack={techStack} />
+        <CheckCard
+          key={c.check_id}
+          check={c}
+          techStack={techStack}
+          expanded={expandedId === c.check_id}
+          onToggle={() =>
+            setExpandedId((prev) => (prev === c.check_id ? null : c.check_id))
+          }
+        />
       ))}
     </div>
   );
