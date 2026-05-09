@@ -1,20 +1,22 @@
 """Scan lifecycle endpoints.
 
-This is the minimum surface needed to drive the SSE endpoint end-to-end:
-create a scan row, look it up by ID. The actual fan-out to check workers
-arrives in week 2 of the build plan; until then, scans stay `queued` unless
-a worker (or scripts/simulate_scan.py) advances them.
+POST /api/scans          — create + enqueue
+GET  /api/scans/{id}     — scan summary
+GET  /api/scans/{id}/checks — every CheckResult for the scan, including raw_data
+                              (drives the Evidence Grid in the UI)
 """
 
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.connection import get_session
-from app.db.models import Domain, Scan
+from app.db.models import CheckResult, Domain, Scan
 from app.jobs import enqueue_scan
 
 router = APIRouter(prefix="/api/scans", tags=["scans"])
@@ -33,6 +35,20 @@ class ScanResponse(BaseModel):
     overall_score: int | None = None
     grade: str | None = None
     trigger_source: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CheckResultResponse(BaseModel):
+    check_id: str
+    status: str
+    score: int | None = None
+    severity: str | None = None
+    observed_value: str | None = None
+    expected_value: str | None = None
+    raw_data: dict[str, Any] | None = None
+    remediation_id: str | None = None
+    completed_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -70,3 +86,24 @@ async def get_scan(
     if scan is None:
         raise HTTPException(status_code=404, detail=f"Scan {scan_id} not found")
     return scan
+
+
+@router.get("/{scan_id}/checks", response_model=list[CheckResultResponse])
+async def get_scan_checks(
+    scan_id: uuid.UUID,
+    session: AsyncSession = Depends(get_session),
+) -> list[CheckResult]:
+    """Every CheckResult for a scan, including raw_data.
+
+    The SSE stream omits raw_data to keep messages light; this endpoint is
+    what powers the Evidence Grid (and any other place that needs the
+    structured details behind a check).
+    """
+    rows = (
+        await session.execute(
+            select(CheckResult)
+            .where(CheckResult.scan_id == scan_id)
+            .order_by(CheckResult.seq)
+        )
+    ).scalars().all()
+    return list(rows)

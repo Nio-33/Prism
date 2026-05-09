@@ -1,4 +1,4 @@
-import type { ScanResponse } from "./types";
+import type { CheckResultDetail, ScanResponse } from "./types";
 
 /**
  * Resolve the API base URL for the current execution context.
@@ -23,6 +23,14 @@ function apiBase(): string {
 export async function getScan(scanId: string): Promise<ScanResponse> {
   const res = await fetch(`${apiBase()}/api/scans/${scanId}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`scan ${scanId} not found`);
+  return res.json();
+}
+
+export async function getScanChecks(scanId: string): Promise<CheckResultDetail[]> {
+  const res = await fetch(`${apiBase()}/api/scans/${scanId}/checks`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`checks for scan ${scanId} unavailable`);
   return res.json();
 }
 

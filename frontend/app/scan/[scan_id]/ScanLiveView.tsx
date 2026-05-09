@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CategoryBreakdown } from "@/components/CategoryBreakdown";
 import { CheckList } from "@/components/CheckList";
+import { EvidenceGrid } from "@/components/EvidenceGrid";
 import { RefractionLoader } from "@/components/RefractionLoader";
 import { ScoreGrade } from "@/components/ScoreGrade";
+import { getDomain, getScanChecks } from "@/lib/api";
 import type {
   CheckEvent,
+  CheckResultDetail,
   Category,
   ScanCompleteEvent,
   ScanResponse,
@@ -23,11 +26,13 @@ const TERMINAL_STATUSES = new Set(["completed", "failed", "timeout"]);
 export function ScanLiveView({ scanId, initial }: Props) {
   const [scan, setScan] = useState(initial);
   const [checks, setChecks] = useState<CheckEvent[]>([]);
+  const [details, setDetails] = useState<CheckResultDetail[]>([]);
   const [categoryScores, setCategoryScores] = useState<
     Partial<Record<Category, number>>
   >({});
   const seenSeqs = useRef(new Set<string>());
 
+  // Live SSE for in-progress scans.
   useEffect(() => {
     if (TERMINAL_STATUSES.has(scan.status)) return;
 
@@ -70,10 +75,49 @@ export function ScanLiveView({ scanId, initial }: Props) {
     return () => es.close();
   }, [scanId, scan.status]);
 
+  // Once a scan reaches a terminal state — either we got there via SSE or the
+  // page loaded with an already-completed scan — fetch the full check details
+  // (with raw_data) so the Evidence Grid has something to render.
+  useEffect(() => {
+    if (!TERMINAL_STATUSES.has(scan.status)) return;
+    let cancelled = false;
+    getScanChecks(scanId)
+      .then((d) => {
+        if (cancelled) return;
+        setDetails(d);
+        // Also seed the simple `checks` list so the findings table is populated
+        // when arriving at a completed scan directly (no SSE stream ran).
+        setChecks(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [scanId, scan.status]);
+
+  // For terminal scans loaded directly, also pull the latest category scores
+  // from the domain row so CategoryBreakdown isn't blank.
+  useEffect(() => {
+    if (!TERMINAL_STATUSES.has(scan.status)) return;
+    if (Object.keys(categoryScores).length > 0) return;
+    let cancelled = false;
+    getDomain(scan.domain)
+      .then((d) => {
+        if (cancelled) return;
+        if (d.latest_category_scores) {
+          setCategoryScores(d.latest_category_scores as Partial<Record<Category, number>>);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [scan.status, scan.domain, categoryScores]);
+
   const inProgress = !TERMINAL_STATUSES.has(scan.status);
 
   return (
-    <div className="px-8 py-8 max-w-5xl mx-auto">
+    <div className="px-8 py-8 max-w-6xl mx-auto">
       <div className="text-sm text-white/40">
         {inProgress ? "SCANNING" : "RESULT"}
       </div>
@@ -111,12 +155,18 @@ export function ScanLiveView({ scanId, initial }: Props) {
 
       <section className="mt-12">
         <h2 className="text-sm uppercase tracking-wider text-white/40 mb-4">
-          Checks
+          Findings
         </h2>
         <div className="bg-ink-light border border-white/5 rounded-md px-4">
           <CheckList checks={checks} />
         </div>
       </section>
+
+      {!inProgress && details.length > 0 && (
+        <section className="mt-12">
+          <EvidenceGrid checks={details} />
+        </section>
+      )}
     </div>
   );
 }

@@ -13,6 +13,12 @@ export interface CheckEvent {
   completed_at: string;
 }
 
+/** Returned by GET /api/scans/{id}/checks. Includes raw_data for the
+ * Evidence Grid; SSE events omit raw_data to keep messages light. */
+export interface CheckResultDetail extends CheckEvent {
+  raw_data: Record<string, unknown> | null;
+}
+
 export interface ScanCompleteEvent {
   status: string;
   overall_score: number;
