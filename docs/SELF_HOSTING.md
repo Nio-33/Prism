@@ -12,7 +12,7 @@ Prism is built to be self-hostable in one command on any 4GB+ Docker host.
 ## Quickstart
 
 ```bash
-git clone https://github.com/Oriverse/prism.git
+git clone https://github.com/Nio-33/Prism.git
 cd prism
 
 cp .env.example .env

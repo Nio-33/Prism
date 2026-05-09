@@ -10,7 +10,7 @@ export default function HomePage() {
           <span className="font-semibold tracking-tight text-lg">Prism</span>
         </div>
         <a
-          href="https://github.com/Oriverse/prism"
+          href="https://github.com/Nio-33/Prism"
           target="_blank"
           rel="noreferrer"
           className="text-sm text-white/60 hover:text-white transition-colors"

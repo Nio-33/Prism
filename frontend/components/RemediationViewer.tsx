@@ -57,7 +57,7 @@ export function RemediationViewer({ checkId, initialStack = "generic" }: Props) 
         No remediation card for <code className="text-white/60">{checkId}</code> on{" "}
         <code className="text-white/60">{stack}</code> yet —{" "}
         <a
-          href="https://github.com/Oriverse/prism/blob/main/docs/REMEDIATION_AUTHORING.md"
+          href="https://github.com/Nio-33/Prism/blob/main/docs/REMEDIATION_AUTHORING.md"
           target="_blank"
           rel="noreferrer"
           className="text-accent hover:underline"

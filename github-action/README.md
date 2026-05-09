@@ -1,6 +1,6 @@
 # prism-action
 
-A GitHub Action that scans a domain with [Prism](https://github.com/Oriverse/prism) on every PR and fails the workflow if the grade drops below your threshold.
+A GitHub Action that scans a domain with [Prism](https://github.com/Nio-33/Prism) on every PR and fails the workflow if the grade drops below your threshold.
 
 ## Usage
 

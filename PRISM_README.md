@@ -305,7 +305,7 @@ Prism is built to be self-hosted. The full stack ships in one `docker-compose.ym
 
 ```bash
 # 1. Clone
-git clone https://github.com/Oriverse/prism.git
+git clone https://github.com/Nio-33/Prism.git
 cd prism
 
 # 2. Configure
@@ -353,7 +353,7 @@ See `docs/SELF_HOSTING.md` for the full guide including Coolify-specific notes.
 
 ```bash
 # 1. Clone
-git clone https://github.com/Oriverse/prism.git
+git clone https://github.com/Nio-33/Prism.git
 cd prism
 
 # 2. Backend

@@ -22,7 +22,7 @@ Two ways to use it:
 ## Quickstart (self-host)
 
 ```bash
-git clone https://github.com/Oriverse/prism.git
+git clone https://github.com/Nio-33/Prism.git
 cd prism
 
 cp .env.example .env

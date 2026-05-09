@@ -24,7 +24,7 @@ See [docs/CHECKS.md](docs/CHECKS.md) for the design contract.
 ## Dev setup
 
 ```bash
-git clone https://github.com/Oriverse/prism.git
+git clone https://github.com/Nio-33/Prism.git
 cd prism
 
 # Backend

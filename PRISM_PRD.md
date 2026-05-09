@@ -111,7 +111,7 @@ The "no auth" decision is deliberate. Removing the API key gate removes the sing
 
 ## 6. Open Source & Hosting
 
-Prism is licensed MIT. The repo is `github.com/Oriverse/prism` (public from day one of build). Anyone can fork, modify, redistribute, and self-host commercially without restriction.
+Prism is licensed MIT. The repo is `github.com/Nio-33/Prism` (public from day one of build). Anyone can fork, modify, redistribute, and self-host commercially without restriction.
 
 Two deployment paths are first-class:
 
