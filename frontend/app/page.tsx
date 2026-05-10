@@ -4,19 +4,11 @@ import { UrlScanInput } from "@/components/UrlScanInput";
 export default function HomePage() {
   return (
     <main className="relative z-10 min-h-screen flex flex-col">
-      <header className="px-8 py-6 flex items-center justify-between">
+      <header className="px-8 py-6 flex items-center">
         <div className="flex items-center gap-3">
           <PrismLogo size={32} />
           <span className="font-semibold tracking-tight text-lg">Prism</span>
         </div>
-        <a
-          href="https://github.com/Nio-33/Prism"
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm text-white/60 hover:text-white transition-colors"
-        >
-          Source on GitHub →
-        </a>
       </header>
 
       <section className="flex-1 flex flex-col items-center justify-center px-8 -mt-16">
@@ -34,8 +26,15 @@ export default function HomePage() {
       </section>
 
       <footer className="px-8 py-6 text-center text-sm text-white/30">
-        MIT-licensed · An Oriverse Systems product · Self-host with{" "}
-        <code className="font-mono text-white/50">docker compose up</code>
+        An Oriverse Systems product ·{" "}
+        <a
+          href="https://github.com/Nio-33/Prism"
+          target="_blank"
+          rel="noreferrer"
+          className="text-white/50 hover:text-white transition-colors"
+        >
+          Source on GitHub →
+        </a>
       </footer>
     </main>
   );

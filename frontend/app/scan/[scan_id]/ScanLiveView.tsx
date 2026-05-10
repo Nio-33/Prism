@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CategoryBreakdown } from "@/components/CategoryBreakdown";
 import { CheckList } from "@/components/CheckList";
@@ -121,18 +120,10 @@ export function ScanLiveView({ scanId, initial }: Props) {
       <div className="text-sm text-white/40">
         {inProgress ? "SCANNING" : "RESULT"}
       </div>
-      <div className="mt-1 flex items-baseline gap-3">
+      <div className="mt-1">
         <h1 className="text-3xl font-semibold tracking-tight tabular">
           {scan.domain}
         </h1>
-        {!inProgress && (
-          <Link
-            href={`/domain/${encodeURIComponent(scan.domain)}`}
-            className="text-sm text-accent hover:underline"
-          >
-            view history →
-          </Link>
-        )}
       </div>
 
       <div className="mt-12 flex flex-col items-center gap-8">

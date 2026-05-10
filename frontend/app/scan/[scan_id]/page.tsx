@@ -31,8 +31,11 @@ export default async function ScanPage({
           <PrismLogo size={28} />
           <span className="font-semibold tracking-tight">Prism</span>
         </Link>
-        <Link href="/" className="text-sm text-white/60 hover:text-white">
-          New scan
+        <Link
+          href="/"
+          className="px-4 py-2 bg-accent text-ink font-semibold rounded-md hover:bg-accent-dim transition-colors text-sm"
+        >
+          + New scan
         </Link>
       </header>
 
