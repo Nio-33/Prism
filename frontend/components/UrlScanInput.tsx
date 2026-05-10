@@ -65,9 +65,6 @@ export function UrlScanInput() {
           {error}
         </p>
       )}
-      <p className="mt-3 text-sm text-white/40">
-        No signup. No API key. Results in ~60 seconds.
-      </p>
     </form>
   );
 }
