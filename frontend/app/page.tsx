@@ -1,9 +1,12 @@
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { PrismLogo } from "@/components/PrismLogo";
 import { UrlScanInput } from "@/components/UrlScanInput";
 
 export default function HomePage() {
   return (
-    <main className="relative z-10 min-h-screen flex flex-col">
+    <>
+      <HeroBackdrop />
+      <main className="relative z-10 min-h-screen flex flex-col">
       <header className="px-8 py-6 flex items-center">
         <div className="flex items-center gap-3">
           <PrismLogo size={32} />
@@ -36,6 +39,7 @@ export default function HomePage() {
           Source on GitHub →
         </a>
       </footer>
-    </main>
+      </main>
+    </>
   );
 }
