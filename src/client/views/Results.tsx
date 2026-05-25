@@ -193,7 +193,7 @@ const Results = (props: { address?: string }): JSX.Element => {
       <ProgressBar loadStatus={loadingJobs} showModal={showErrorModal} showJobDocs={showInfo} />
       <Loader show={loadingJobs.filter((j) => j.state !== 'loading').length < 5} />
       <AdvisoryPanel findings={findings} onJumpTo={jumpToCard} />
-      <RemediationsPanel jobsState={jobsState} />
+      <RemediationsPanel jobsState={jobsState} retry={retry} />
       <ResultsContent>
         <ResultsMasonryGrid minColWidth={336}>
           {cardsToShow.map(({ card, data }) => (

@@ -131,6 +131,11 @@ const Wrapper = styled.section<{ severityColor: string }>`
       border-color: ${colors.primary};
       outline: none;
     }
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+      border-color: ${colors.neutral};
+    }
   }
   button.copy.primary {
     background: ${colors.primary};
@@ -147,6 +152,12 @@ interface Props {
   // When provided, preselect this stack in the dropdown instead of the first
   // option. The registry's detect() supplies this from the live scan results.
   defaultStack?: StackId;
+  // True while the card's recheckJobIds are reloading after the user clicked
+  // Re-check — disables the button and swaps in the loading label.
+  isRechecking?: boolean;
+  // Triggers the panel-level re-check flow for this card. Optional so the
+  // card can still render in isolation (storybook, future preview pages).
+  onRecheck?: () => void;
 }
 
 // Resolve the picker's options + default value for this card. Falls back to
@@ -183,7 +194,14 @@ const normalizeHostname = (raw: string): string => {
   }
 };
 
-const RemediationCard = ({ card, domain, observedValue, defaultStack }: Props): JSX.Element => {
+const RemediationCard = ({
+  card,
+  domain,
+  observedValue,
+  defaultStack,
+  isRechecking,
+  onRecheck,
+}: Props): JSX.Element => {
   const params = useParams();
   const resolvedDomain = normalizeHostname(domain || params.urlToScan || '');
   const { options: stackOptions, initial: initialStack } = useMemo(
@@ -292,6 +310,17 @@ const RemediationCard = ({ card, domain, observedValue, defaultStack }: Props): 
         >
           Copy as Claude Code prompt
         </button>
+        {onRecheck && (
+          <button
+            type="button"
+            className="copy"
+            onClick={onRecheck}
+            disabled={isRechecking}
+            aria-busy={isRechecking || undefined}
+          >
+            {isRechecking ? 'Re-checking…' : 'Re-check'}
+          </button>
+        )}
       </div>
     </Wrapper>
   );
