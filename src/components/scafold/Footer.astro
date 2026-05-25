@@ -1,0 +1,51 @@
+---
+const prismRepo = 'github.com/Nio-33/Prism';
+const prismGithub = `https://${prismRepo}`;
+
+const upstreamRepo = 'github.com/lissy93/web-check';
+const upstreamGithub = `https://${upstreamRepo}`;
+const upstreamAuthorName = 'Alicia Sykes';
+const upstreamAuthorLink = 'https://aliciasykes.com';
+
+const licenseLink = `${prismGithub}/blob/main/LICENSE`;
+const aboutLink = '/about';
+---
+
+<footer>
+  <p>
+    <a href={aboutLink}>Prism</a>
+    · view source at <a href={prismGithub}>{prismRepo}</a>
+  </p>
+  <p>
+    <a href={licenseLink}>MIT</a> licensed · forked from
+    <a href={upstreamGithub}>web-check</a> by
+    <a href={upstreamAuthorLink}>{upstreamAuthorName}</a>
+  </p>
+</footer>
+
+<style lang="scss">
+  @use '@styles/global.scss' as *;
+  footer {
+    margin-top: 1rem;
+    background: var(--primary);
+    color: var(--background);
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    p,
+    a {
+      margin: 0;
+      color: var(--background);
+      font-size: 1rem;
+    }
+    a {
+      text-decoration: underline;
+    }
+    @include tablet-portrait-down {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>

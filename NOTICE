@@ -1,0 +1,28 @@
+Prism
+=====
+
+Prism is a fork of web-check, originally created by Alicia Sykes (lissy93).
+
+Upstream project:  https://github.com/lissy93/web-check
+Upstream author:   Alicia Sykes <alicia@omg.lol> — https://aliciasykes.com
+Upstream license:  MIT (see LICENSE)
+
+Prism modifications and the remediation-card layer are © 2026 Oriverse Systems,
+also distributed under the MIT License (see LICENSE).
+
+The bulk of the recon engine, the Astro frontend scaffolding, the Express API
+loader, and the analyzer/advisory system in this repository are derived from
+upstream web-check. Per the MIT License terms, the original copyright notice
+and permission notice (LICENSE) is preserved unmodified in this repository.
+
+Prism extends the upstream project with:
+  - A remediation card library (src/client/remediations/) that attaches a
+    stack-specific fix recipe to every failed check.
+  - A remediation UI component (src/client/components/Results/Remediation/)
+    with a "Copy as Claude Code prompt" affordance for AI-agent workflows.
+  - Rebranded identity, metadata, and deployment defaults targeting Coolify
+    on Hetzner as the recommended self-host path.
+
+If you redistribute Prism (modified or otherwise), please retain both this
+NOTICE and the LICENSE file. Attribution to the upstream web-check project
+and its author is required by the MIT License terms.
