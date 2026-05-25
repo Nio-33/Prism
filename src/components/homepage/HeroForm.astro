@@ -1,21 +1,20 @@
 ---
 import AnimatedButton from './AnimatedButton.astro';
 import AnimatedInput from './AnimatedInput.astro';
-import Screenshots from './Screenshots.astro';
 ---
 
 <div class="hero">
   <div class="left">
     <h1>
-      <img src="/favicon.svg" alt="Check Web" width="64" />
-      <span class="web">Web</span>
-      <span class="check">Check</span>
+      <img src="/favicon.svg" alt="Prism logo" width="64" />
+      <span class="web">Pri</span>
+      <span class="check">sm</span>
     </h1>
     <div class="homepage-action-content">
-      <h2>We give you X-Ray<br />Vision for your Website</h2>
+      <h2>Refract every URL<br />into its full spectrum</h2>
       <h3>
-        In just 20 seconds, you can see
-        <span>what attackers already know</span>
+        Scan + score + ship a copy-pasteable fix —
+        <span>including a Claude Code prompt</span>
       </h3>
       <form name="live-start" autocomplete="off" action="/check" class="live-start" id="live-start">
         <label for="url">Enter a URL to start 👇</label>
@@ -24,7 +23,6 @@ import Screenshots from './Screenshots.astro';
       </form>
     </div>
   </div>
-  <Screenshots />
 </div>
 
 <script>

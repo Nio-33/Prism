@@ -2,7 +2,7 @@ name: 🚦 PR Quality Check
 
 on:
   pull_request:
-    branches: ['master']
+    branches: ['main']
     paths-ignore:
       - '**.md'
 
@@ -124,27 +124,27 @@ jobs:
         uses: actions/checkout@v6
 
       - name: 🐳 Build Docker Image
-        run: docker build -t web-check:test .
+        run: docker build -t prism:test .
         timeout-minutes: 10
 
       - name: 🧪 Verify Container Starts
         run: |
-          docker run -d --name wc-test -p 3000:3000 web-check:test
+          docker run -d --name prism-test -p 3000:3000 prism:test
           sleep 5
-          STATUS=$(docker inspect -f '{{.State.Running}}' wc-test)
+          STATUS=$(docker inspect -f '{{.State.Running}}' prism-test)
           if [ "$STATUS" != "true" ]; then
             echo "❌ Container failed to start"
-            docker logs wc-test
+            docker logs prism-test
             exit 1
           fi
           HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/check || true)
           if [ "$HTTP_CODE" != "200" ]; then
             echo "❌ Health check failed (HTTP $HTTP_CODE)"
-            docker logs wc-test
+            docker logs prism-test
             exit 1
           fi
           echo "✅ Container running and responding"
-          docker stop wc-test && docker rm wc-test
+          docker stop prism-test && docker rm prism-test
 
   # security:
   #   name: 🔒 Security Audit

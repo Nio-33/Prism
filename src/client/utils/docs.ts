@@ -39,7 +39,6 @@ const docs: Doc[] = [
       { title: 'RFC-8446 - TLS', link: 'https://tools.ietf.org/html/rfc8446' },
       { title: 'SSL Checker', link: 'https://www.sslshopper.com/ssl-checker.html' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-ssl',
   },
   {
     id: 'dns',
@@ -56,7 +55,6 @@ const docs: Doc[] = [
       { title: 'RFC-1035 - DNS', link: 'https://tools.ietf.org/html/rfc1035' },
       { title: 'DNS Lookup (via MxToolbox)', link: 'https://mxtoolbox.com/DNSLookup.aspx' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-dns',
   },
   {
     id: 'cookies',
@@ -79,7 +77,6 @@ const docs: Doc[] = [
       },
       { title: 'RFC-6265 - Coolies', link: 'https://tools.ietf.org/html/rfc6265' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-cookies',
   },
   {
     id: 'robots-txt',
@@ -105,7 +102,6 @@ const docs: Doc[] = [
         link: 'https://en.wikipedia.org/wiki/Robots_exclusion_standard',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-robots',
   },
   {
     id: 'headers',
@@ -131,7 +127,6 @@ const docs: Doc[] = [
         link: 'https://owasp.org/www-project-secure-headers/',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-headers',
   },
   {
     id: 'quality',
@@ -147,7 +142,6 @@ const docs: Doc[] = [
       { title: 'SEO Checker', link: 'https://www.seobility.net/en/seocheck/' },
       { title: 'PWA Builder', link: 'https://www.pwabuilder.com/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-quality',
   },
   {
     id: 'location',
@@ -162,7 +156,6 @@ const docs: Doc[] = [
         link: 'https://en.wikipedia.org/wiki/Internet_geolocation',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-location',
   },
   {
     id: 'hosts',
@@ -179,7 +172,6 @@ const docs: Doc[] = [
       { title: 'DNS Enumeration - DNS Dumpster', link: 'https://dnsdumpster.com/' },
       { title: 'Subdomain Finder', link: 'https://subdomainfinder.c99.nl/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-hosts',
   },
   {
     id: 'redirects',
@@ -195,7 +187,6 @@ const docs: Doc[] = [
       { title: 'URL Redirection - Wiki', link: 'https://en.wikipedia.org/wiki/URL_redirection' },
       { title: '301 Redirects explained', link: 'https://ahrefs.com/blog/301-redirects/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-redirects',
   },
   {
     id: 'txt-records',
@@ -212,7 +203,6 @@ const docs: Doc[] = [
       { title: 'RFC-1464 - TXT Records', link: 'https://datatracker.ietf.org/doc/html/rfc1464' },
       { title: 'TXT Record Lookup (via MxToolbox)', link: 'https://mxtoolbox.com/TXTLookup.aspx' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-txt-records',
   },
   {
     id: 'status',
@@ -220,7 +210,6 @@ const docs: Doc[] = [
     description: 'Checks if a server is online and responding to requests.',
     use: '',
     resources: [],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-status',
   },
   {
     id: 'ports',
@@ -238,7 +227,6 @@ const docs: Doc[] = [
         link: 'https://nmap.org/book/man-port-scanning-basics.html',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-ports',
   },
   {
     id: 'trace-route',
@@ -252,7 +240,6 @@ const docs: Doc[] = [
       'https://en.wikipedia.org/wiki/Traceroute',
       'https://www.ripe.net/publications/docs/ripe-611',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-trace-route',
   },
   {
     id: 'carbon',
@@ -270,7 +257,6 @@ const docs: Doc[] = [
         link: 'https://www.wired.co.uk/article/internet-carbon-footprint',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-carbon',
   },
   {
     id: 'server-info',
@@ -284,7 +270,6 @@ const docs: Doc[] = [
       'https://tools.ietf.org/html/rfc7231#section-7.4.2',
       'https://builtwith.com/',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-server',
   },
   {
     id: 'domain',
@@ -297,7 +282,6 @@ const docs: Doc[] = [
       'https://www.icann.org/resources/pages/whois-2018-01-17-en',
       'https://whois.domaintools.com/',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-domain',
   },
   {
     id: 'whois',
@@ -310,7 +294,6 @@ const docs: Doc[] = [
       'https://www.icann.org/resources/pages/whois-2018-01-17-en',
       'https://whois.domaintools.com/',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-domain',
   },
   {
     id: 'dnssec',
@@ -326,7 +309,6 @@ const docs: Doc[] = [
       'https://support.google.com/domains/answer/6147083',
       'https://www.internetsociety.org/resources/deploy360/2013/dnssec-test-sites/',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-dnssec',
   },
   {
     id: 'hsts',
@@ -349,7 +331,6 @@ const docs: Doc[] = [
       'https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html',
       'https://hstspreload.org/',
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-hsts',
   },
   {
     id: 'dns-server',
@@ -358,7 +339,6 @@ const docs: Doc[] = [
       "This check determines the DNS server(s) that the requested URL / IP resolves to. Also fires off a rudimentary check to see if the DNS server supports DoH, and weather it's vulnerable to DNS cache poisoning.",
     use: '',
     resources: [],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-dns-servers',
   },
   {
     id: 'tech-stack',
@@ -377,7 +357,6 @@ const docs: Doc[] = [
       },
       { title: 'BuiltWith - Check what tech a site is using', link: 'https://builtwith.com/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-tech',
   },
   {
     id: 'sitemap',
@@ -393,7 +372,6 @@ const docs: Doc[] = [
       { title: 'Sitemap XML spec', link: 'https://www.sitemaps.org/protocol.html' },
       { title: 'Sitemap tutorial', link: 'https://www.conductor.com/academy/xml-sitemap/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-pages',
   },
   {
     id: 'security-txt',
@@ -421,7 +399,6 @@ const docs: Doc[] = [
         link: 'https://pieterbakker.com/implementing-security-txt/',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-securitytxt',
   },
   {
     id: 'linked-pages',
@@ -433,7 +410,6 @@ const docs: Doc[] = [
       "From a security standpoint, the outbound links can help identify any potential malicious or compromised sites the website is unknowingly linking to. Analyzing internal links can aid in understanding the site's structure and potentially uncover hidden or vulnerable pages which are not intended to be public. " +
       'And for an OSINT investigator, it can aid in building a comprehensive understanding of the target, uncovering related entities, resources, or even potential hidden parts of the site.',
     resources: [{ title: 'W3C Link Checker', link: 'https://validator.w3.org/checklink' }],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-links',
   },
   {
     id: 'social-tags',
@@ -458,7 +434,6 @@ const docs: Doc[] = [
         link: 'https://developers.facebook.com/docs/sharing/webmasters',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-social',
   },
   {
     id: 'mail-config',
@@ -481,7 +456,6 @@ const docs: Doc[] = [
       { title: 'RFC-7489 - DMARC', link: 'https://datatracker.ietf.org/doc/html/rfc7489' },
       { title: 'BIMI Group', link: 'https://bimigroup.org/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-email',
   },
   {
     id: 'firewall',
@@ -504,7 +478,6 @@ const docs: Doc[] = [
       },
       { title: 'WAF - Wiki', link: 'https://en.wikipedia.org/wiki/Web_application_firewall' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-firewall',
   },
   {
     id: 'http-security',
@@ -547,7 +520,6 @@ const docs: Doc[] = [
         link: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-http',
   },
   {
     id: 'archives',
@@ -555,7 +527,6 @@ const docs: Doc[] = [
     description: 'Fetches full history of archives from the Wayback machine',
     use: 'This is useful for understanding the history of a site, and how it has changed over time. It can also be useful for finding old versions of a site, or for finding content that has been removed.',
     resources: [{ title: 'Wayback Machine', link: 'https://archive.org/web/' }],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-history',
   },
   {
     id: 'rank',
@@ -567,7 +538,6 @@ const docs: Doc[] = [
       { title: 'Tranco List', link: 'https://tranco-list.eu/' },
       { title: 'Tranco Research Paper', link: 'https://tranco-list.eu/assets/tranco-ndss19.pdf' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-rank',
   },
   {
     id: 'block-lists',
@@ -581,7 +551,6 @@ const docs: Doc[] = [
         link: 'https://en.wikipedia.org/wiki/DNS_blocking',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-blocks',
   },
   {
     id: 'threats',
@@ -593,7 +562,6 @@ const docs: Doc[] = [
       { title: 'URLHaus', link: 'https://urlhaus-api.abuse.ch/' },
       { title: 'PhishTank', link: 'https://www.phishtank.com/' },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-threats',
   },
   {
     id: 'tls-connection',
@@ -607,7 +575,6 @@ const docs: Doc[] = [
         link: 'https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-tls-cipher',
   },
   {
     id: 'tls-security-audit',
@@ -622,7 +589,6 @@ const docs: Doc[] = [
         link: 'https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide',
       },
     ],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-tls-sec',
   },
   {
     id: 'tls-client-compat',
@@ -631,7 +597,6 @@ const docs: Doc[] = [
       'Simulates the TLS handshake against a panel of real-world clients (Chrome, Firefox, Safari, Edge, OpenSSL, Java, iOS, Android and more). For each, shows which protocol and cipher would be negotiated, or whether the client cannot connect at all.',
     use: 'Useful for confirming that older or restricted clients can still reach your site, and for spotting clients that would be locked out by a too-strict TLS config.',
     resources: [{ title: 'SSL Test (via SSL Labs)', link: 'https://www.ssllabs.com/ssltest/' }],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-tls-handshake',
   },
   {
     id: 'screenshot',
@@ -640,7 +605,6 @@ const docs: Doc[] = [
       'This check takes a screenshot of webpage that the requested URL / IP resolves to, and displays it.',
     use: 'This may be useful to see what a given website looks like, free of the constraints of your browser, IP, or location.',
     resources: [],
-    screenshot: 'https://pixelflare.cc/alicia/web-check/wc-screenshot',
   },
   {
     id: 'subdomains',
