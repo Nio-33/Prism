@@ -57,9 +57,13 @@ const RemediationsPanel = ({ jobsState }: Props): ReactNode => {
         <span className="hint">Paste any prompt straight into Claude Code, Cursor, or Codex</span>
       </SectionHeader>
       <ResultsMasonryGrid minColWidth={420}>
-        {active.map(({ card, observedValue }) => (
+        {active.map(({ card, observedValue, detectedStack }) => (
           <Card key={card.id}>
-            <RemediationCard card={card} observedValue={observedValue} />
+            <RemediationCard
+              card={card}
+              observedValue={observedValue}
+              defaultStack={detectedStack}
+            />
           </Card>
         ))}
       </ResultsMasonryGrid>

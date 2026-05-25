@@ -6,10 +6,10 @@ import { toast } from 'react-toastify';
 import colors from 'client/styles/colors';
 import {
   STACK_OPTIONS,
-  stackLabel,
   type RemediationCard as Card,
   type Severity,
   type StackId,
+  type StackOption,
 } from 'client/remediations/types';
 
 const SEV_COLOR: Record<Severity, string> = {
@@ -144,7 +144,26 @@ interface Props {
   card: Card;
   domain?: string;
   observedValue?: string;
+  // When provided, preselect this stack in the dropdown instead of the first
+  // option. The registry's detect() supplies this from the live scan results.
+  defaultStack?: StackId;
 }
+
+// Resolve the picker's options + default value for this card. Falls back to
+// the DNS_STACK_OPTIONS list and the first option when nothing is overridden.
+const resolvePickerState = (
+  card: Card,
+  defaultStack?: StackId,
+): { options: StackOption[]; initial: StackId } => {
+  const options = card.stackOptions ?? STACK_OPTIONS;
+  const detected = defaultStack && options.find((o) => o.id === defaultStack);
+  return { options, initial: detected ? defaultStack! : options[0].id };
+};
+
+// Look up the label for a stack id within the card's option list (falls back
+// to the id itself if the option was removed or never existed).
+const labelFor = (id: StackId, options: StackOption[]): string =>
+  options.find((o) => o.id === id)?.label ?? id;
 
 const copy = (text: string, msg: string) => {
   navigator.clipboard
@@ -164,12 +183,16 @@ const normalizeHostname = (raw: string): string => {
   }
 };
 
-const RemediationCard = ({ card, domain, observedValue }: Props): JSX.Element => {
+const RemediationCard = ({ card, domain, observedValue, defaultStack }: Props): JSX.Element => {
   const params = useParams();
   const resolvedDomain = normalizeHostname(domain || params.urlToScan || '');
-  const [stack, setStack] = useState<StackId>('namecheap');
+  const { options: stackOptions, initial: initialStack } = useMemo(
+    () => resolvePickerState(card, defaultStack),
+    [card, defaultStack],
+  );
+  const [stack, setStack] = useState<StackId>(initialStack);
 
-  const variant = card.variants[stack];
+  const variant = card.variants[stack] ?? card.variants['generic'] ?? Object.values(card.variants)[0];
   const sevColor = SEV_COLOR[card.severity];
   const verify = useMemo(
     () => card.verify({ domain: resolvedDomain }),
@@ -178,7 +201,7 @@ const RemediationCard = ({ card, domain, observedValue }: Props): JSX.Element =>
 
   const fixText = useMemo(() => {
     const lines = [
-      `${card.title} — ${stackLabel(stack)}`,
+      `${card.title} — ${labelFor(stack, stackOptions)}`,
       '',
       ...variant.steps.map((s, i) => `${i + 1}. ${s}`),
     ];
@@ -187,7 +210,7 @@ const RemediationCard = ({ card, domain, observedValue }: Props): JSX.Element =>
     }
     lines.push('', `Verify: ${verify.command}`, verify.expect);
     return lines.join('\n');
-  }, [card, stack, variant, verify]);
+  }, [card, stack, stackOptions, variant, verify]);
 
   const promptText = useMemo(
     () => card.claudePrompt({ domain: resolvedDomain, stack, observedValue }),
@@ -215,7 +238,7 @@ const RemediationCard = ({ card, domain, observedValue }: Props): JSX.Element =>
           onChange={(e) => setStack(e.target.value as StackId)}
           aria-label="Provider"
         >
-          {STACK_OPTIONS.map((opt) => (
+          {stackOptions.map((opt) => (
             <option key={opt.id} value={opt.id}>
               {opt.label}
             </option>
