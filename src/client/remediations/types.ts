@@ -70,4 +70,8 @@ export interface RemediationCard {
   variants: Record<StackId, StackVariant>;
   verify: (ctx: { domain: string }) => { command: string; expect: string };
   claudePrompt: (ctx: PromptContext) => string;
+  // Job ids that the card depends on. Used by the Re-check button to refetch
+  // just the analyzers that confirm whether the fix took. Should match the
+  // job ids that this card's rule reads from in the registry's detect().
+  recheckJobIds: string[];
 }

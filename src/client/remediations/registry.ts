@@ -11,6 +11,7 @@ import type { RemediationCard, StackId } from './types';
 import dmarc from './library/dmarc';
 import dnssec from './library/dnssec';
 import securityTxt from './library/security-txt';
+import coep from './library/coep';
 
 export interface ActiveRemediation {
   card: RemediationCard;
@@ -124,6 +125,24 @@ const rules: Rule[] = [
       if (!data) return { active: false };
       return {
         active: data.isPresent === false,
+        detectedStack: detectWebHost(jobsState),
+      };
+    },
+  },
+  {
+    card: coep,
+    detect: (jobsState) => {
+      const data = rawOf(jobsState, 'http-security');
+      if (!data) return { active: false };
+      // The http-security endpoint returns booleans per header — COEP missing
+      // when crossOriginEmbedderPolicy is explicitly false. Skip if other
+      // cross-origin isolation headers are also missing — COEP alone won't
+      // help if COOP/CORP aren't set, and dedicated cards for those will come.
+      const coepMissing = data.crossOriginEmbedderPolicy === false;
+      const coopSet = data.crossOriginOpenerPolicy === true;
+      const corpSet = data.crossOriginResourcePolicy === true;
+      return {
+        active: coepMissing && coopSet && corpSet,
         detectedStack: detectWebHost(jobsState),
       };
     },

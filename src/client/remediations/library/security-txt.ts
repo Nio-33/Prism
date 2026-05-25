@@ -5,6 +5,7 @@ const securityTxt: RemediationCard = {
   title: 'No security.txt published',
   severity: 'low',
   category: 'hygiene',
+  recheckJobIds: ['security-txt'],
 
   whatsBroken: ({ domain }) =>
     `No file at https://${domain}/.well-known/security.txt. Security researchers who find a vulnerability in your site have no obvious way to report it — they either guess at an email address, file a public GitHub issue, or move on.`,

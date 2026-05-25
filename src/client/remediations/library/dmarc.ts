@@ -5,6 +5,7 @@ const dmarc: RemediationCard = {
   title: 'No DMARC record found',
   severity: 'high',
   category: 'email',
+  recheckJobIds: ['mail-config'],
 
   whatsBroken: ({ domain }) =>
     `No TXT record at _dmarc.${domain}. Anyone can spoof From: someone@${domain} to your users, and your own legitimate mail is more likely to land in spam.`,

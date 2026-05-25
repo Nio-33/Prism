@@ -5,6 +5,7 @@ const dnssec: RemediationCard = {
   title: 'DNSSEC not enabled',
   severity: 'medium',
   category: 'security',
+  recheckJobIds: ['dnssec'],
 
   whatsBroken: ({ domain }) =>
     `No DNSKEY / DS records found for ${domain}. The DNS responses for your domain are unsigned, which means a resolver between your users and your authoritative nameservers cannot detect spoofing or cache poisoning.`,
