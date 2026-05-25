@@ -7,6 +7,7 @@
 import type { JobsState } from 'client/jobs/types';
 import type { RemediationCard } from './types';
 import dmarc from './library/dmarc';
+import dnssec from './library/dnssec';
 
 export interface ActiveRemediation {
   card: RemediationCard;
@@ -35,6 +36,19 @@ const rules: Rule[] = [
       if (!entry || entry.state !== 'success') return { active: false };
       const data: any = entry.raw;
       return { active: !hasDmarcRecord(data?.txtRecords) };
+    },
+  },
+  {
+    card: dnssec,
+    // DNSSEC active only when BOTH DNSKEY and DS are published. Same logic as
+    // analysis/rules/dnssec.ts so the Advisory finding and remediation agree.
+    detect: (jobsState) => {
+      const entry = jobsState['dnssec'];
+      if (!entry || entry.state !== 'success') return { active: false };
+      const data: any = entry.raw;
+      const dnskey = !!data?.DNSKEY?.isFound;
+      const ds = !!data?.DS?.isFound;
+      return { active: !(dnskey && ds) };
     },
   },
 ];

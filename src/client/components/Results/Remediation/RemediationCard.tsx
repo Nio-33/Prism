@@ -209,11 +209,11 @@ const RemediationCard = ({ card, domain, observedValue }: Props): JSX.Element =>
       </div>
 
       <div>
-        <div className="label">How is your DNS hosted?</div>
+        <div className="label">{card.stackPickerLabel ?? 'How is your DNS hosted?'}</div>
         <select
           value={stack}
           onChange={(e) => setStack(e.target.value as StackId)}
-          aria-label="DNS provider"
+          aria-label="Provider"
         >
           {STACK_OPTIONS.map((opt) => (
             <option key={opt.id} value={opt.id}>

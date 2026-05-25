@@ -44,6 +44,9 @@ export interface RemediationCard {
   category: Category;
   whatsBroken: (ctx: { domain: string }) => string;
   whyItMatters: string;
+  // Override the picker label per card. Default: "How is your DNS hosted?"
+  // DNSSEC and similar two-sided fixes use "Where is your DOMAIN registered?".
+  stackPickerLabel?: string;
   variants: Record<StackId, StackVariant>;
   verify: (ctx: { domain: string }) => { command: string; expect: string };
   claudePrompt: (ctx: PromptContext) => string;
