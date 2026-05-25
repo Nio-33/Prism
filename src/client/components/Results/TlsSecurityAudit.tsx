@@ -1,5 +1,17 @@
+import styled from '@emotion/styled';
 import { Card } from 'client/components/Form/Card';
 import Row from 'client/components/Form/Row';
+import colors from 'client/styles/colors';
+
+const SourceNote = styled.p`
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.55rem;
+  background: ${colors.background};
+  border-radius: 4px;
+  color: ${colors.textColorSecondary};
+  font-size: 0.75rem;
+  line-height: 1.4;
+`;
 
 // Booleans are direct, ints follow SSL Labs scheme: 1 = safe, 2/3 = vulnerable
 const isVulnerable = (v: any): boolean => {
@@ -85,8 +97,17 @@ const TlsSecurityAuditCard = (props: {
   if (!ep?.details) return null;
   const d = ep.details;
   const protocols = (d.protocols || []).map((p: any) => `${p.name} ${p.version}`).join(', ');
+  const testTime = ep.details?.hostStartTime
+    ? new Date(ep.details.hostStartTime).toISOString().slice(0, 10)
+    : null;
   return (
     <Card heading={props.title} actionButtons={props.actionButtons}>
+      <SourceNote>
+        Qualys SSL Labs aggregate report — measures cipher-suite support across
+        all client browsers and historical TLS versions. Values may differ from
+        the "TLS Connection" panel, which reflects only your live handshake.
+        {testTime && ` Scan from ${testTime}.`}
+      </SourceNote>
       {ep.grade && <Row lbl="Grade" val={ep.grade} />}
       {ep.gradeTrustIgnored && ep.gradeTrustIgnored !== ep.grade && (
         <Row lbl="Grade (trust ignored)" val={ep.gradeTrustIgnored} />

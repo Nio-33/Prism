@@ -1,5 +1,17 @@
+import styled from '@emotion/styled';
 import { Card } from 'client/components/Form/Card';
 import Row from 'client/components/Form/Row';
+import colors from 'client/styles/colors';
+
+const SourceNote = styled.p`
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.55rem;
+  background: ${colors.background};
+  border-radius: 4px;
+  color: ${colors.textColorSecondary};
+  font-size: 0.75rem;
+  line-height: 1.4;
+`;
 
 const yesNo = (v: boolean) => (v ? '✅ Yes' : '❌ No');
 
@@ -21,6 +33,12 @@ const TlsConnectionCard = (props: {
   const ephemeral = formatEphemeralKey(d.ephemeralKey);
   return (
     <Card heading={props.title} actionButtons={props.actionButtons}>
+      <SourceNote>
+        Live handshake — what your browser just negotiated with the server. May
+        differ from the "TLS Security Audit" panel below, which shows Qualys
+        SSL Labs' aggregate report across all supported cipher suites and
+        client browsers.
+      </SourceNote>
       {d.protocol && <Row lbl="Protocol" val={d.protocol} />}
       {cipherName && <Row lbl="Cipher Suite" val={cipherName} />}
       {d.cipher?.version && <Row lbl="Cipher Version" val={d.cipher.version} />}
